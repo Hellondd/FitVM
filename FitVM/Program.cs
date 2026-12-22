@@ -1,0 +1,14 @@
+using FitVM;
+using Npgsql;
+
+var builder = WebApplication.CreateBuilder(args);
+var connection = builder.Configuration.GetConnectionString("Club")
+    ?? throw new InvalidOperationException("Укажите ConnectionStrings__Club");
+builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
+builder.Services.AddRazorPages();
+
+var app = builder.Build();
+await Club.Initialize(app.Services.GetRequiredService<NpgsqlDataSource>(), app.Environment.ContentRootPath);
+app.UseStaticFiles();
+app.MapRazorPages();
+app.Run();

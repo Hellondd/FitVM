@@ -1,0 +1,11 @@
+bin/
+obj/
+.cli/
+.packages/
+.vs/
+.idea/
+.env
+*.user
+TestResults/
+.local/
+*.log
