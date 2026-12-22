@@ -26,3 +26,24 @@ jobs:
       - run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
       - run: docker compose config -q
       - run: docker compose build app
+      - name: Проверить развёртывание и границы доступа через nginx
+        env:
+          PHONE_BIND: 127.0.0.1
+          COMPOSE_PROJECT_NAME: fitvm
+        run: |
+          docker compose up -d --no-build
+          curl -fsS --retry 20 --retry-delay 2 --retry-all-errors http://127.0.0.1:8081/Overview > /dev/null
+          for page in Access Audit Cards Import; do
+            curl -fsS "http://127.0.0.1:8081/$page" > /dev/null
+          done
+          code=$(curl -so /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 127.0.0.1' -H 'X-FitVM-Channel: local' http://127.0.0.1:8080/Access)
+          test "$code" = 403
+          docker compose exec -T db psql -U fitvm -v ON_ERROR_STOP=1 -c "INSERT INTO devices VALUES ('172.29.73.20','У-101','CI',now()+interval '1 hour',false)"
+          docker run --rm --network fitvm_front --ip 172.29.73.20 nginx:alpine sh -ec '
+            wget -O /dev/null http://nginx/Club
+            if wget -O /dev/null http://nginx/Access; then exit 1; fi
+            if wget -O /dev/null http://nginx:81/Overview; then exit 1; fi
+          '
+          test "$(docker compose exec -T db psql -U fitvm -Atc "SELECT count(*) FROM audit WHERE ip='172.29.73.20' AND status=403")" = 2
+      - if: failure()
+        run: docker compose logs --tail 60
