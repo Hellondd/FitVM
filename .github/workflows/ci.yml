@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-bookworm
         env:
           POSTGRES_PASSWORD: tests
         ports:
@@ -26,3 +26,4 @@ jobs:
       - run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
       - run: docker compose config -q
       - run: docker compose build app
+
