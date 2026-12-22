@@ -24,8 +24,8 @@ public class ImportModel(NpgsqlDataSource db, ILogger<ImportModel> log) : PageMo
 
     public async Task<IActionResult> OnPost(IFormFile? book)
     {
-        if (book == null || !book.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
-            ModelState.AddModelError("", "Выберите файл Excel (.xlsx)");
+        if (book == null || book.Length > 4 * 1024 * 1024 || !book.FileName.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            ModelState.AddModelError("", "Выберите книгу .xlsx размером до 4 МБ");
         else
         {
             try
@@ -45,3 +45,4 @@ public class ImportModel(NpgsqlDataSource db, ILogger<ImportModel> log) : PageMo
         return Page();
     }
 }
+

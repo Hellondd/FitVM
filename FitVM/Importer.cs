@@ -10,11 +10,11 @@ public static class Importer
     {
         await using var connection = await db.OpenConnectionAsync();
         await using var tx = await connection.BeginTransactionAsync();
+        var initialized = await connection.ExecuteScalarAsync<bool>("SELECT EXISTS(SELECT FROM imports)", transaction: tx);
         foreach (var entry in batch.Entries)
         {
             // Отозванная привязка не должна ожить при повторной загрузке книги.
-            if (entry.Sheet == "IP-доступ" && (entry.Key == "127.0.0.1" ||
-                await connection.ExecuteScalarAsync<bool>("SELECT EXISTS(SELECT FROM imports)", transaction: tx)))
+            if (entry.Sheet == "IP-доступ" && (entry.Key == "127.0.0.1" || initialized))
             {
                 batch.Report.Skipped.Add(new(entry.Sheet, entry.Row, entry.Key,
                     entry.Key == "127.0.0.1" ? "Встроенный доступ ВМ" : "После запуска адресами управляет администратор"));
@@ -33,3 +33,4 @@ public static class Importer
         return id;
     }
 }
+
