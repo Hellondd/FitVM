@@ -44,8 +44,8 @@ public static class ExcelReader
             var seen = new HashSet<string>();
             foreach (var line in ws.RowsUsed().Where(r => r.RowNumber() > 4))
             {
-                // Под таблицами в оригинале есть объединённые ячейки с подсказками.
-                if (line.Cell(2).IsMerged() && line.Cell(2).GetString().StartsWith("В файле есть")) continue;
+                // Под таблицами в оригинале есть строки с подсказками.
+                if (line.CellsUsed().Count() == 1 && line.Cell(2).GetString().StartsWith("В файле есть")) continue;
                 var row = new Row(line);
                 var id = row.Text(2);
                 var number = line.RowNumber();
@@ -172,3 +172,4 @@ public static class ExcelReader
         }
     }
 }
+
