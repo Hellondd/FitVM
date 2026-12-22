@@ -9,6 +9,8 @@ builder.Services.AddRazorPages();
 
 var app = builder.Build();
 await Club.Initialize(app.Services.GetRequiredService<NpgsqlDataSource>(), app.Environment.ContentRootPath);
+app.UseMiddleware<Gate>();
 app.UseStaticFiles();
 app.MapRazorPages();
 app.Run();
+

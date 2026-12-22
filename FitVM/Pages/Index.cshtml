@@ -1,0 +1,4 @@
+@page
+@{
+    Response.Redirect(Visitor.Current(HttpContext).Admin ? "/Overview" : "/Club");
+}

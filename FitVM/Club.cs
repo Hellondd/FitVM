@@ -19,7 +19,7 @@ public static class Club
     public static async Task Initialize(NpgsqlDataSource db, string root)
     {
         await using var connection = await db.OpenConnectionAsync();
-        await connection.ExecuteAsync(Sql("schema"));
+        await connection.ExecuteAsync(Sql("schema") + Sql("audit"));
         if (!await connection.ExecuteScalarAsync<bool>("SELECT EXISTS(SELECT FROM imports)"))
         {
             using var file = File.OpenRead(Path.Combine(root, "Data", "fitness.xlsx"));
@@ -27,3 +27,4 @@ public static class Club
         }
     }
 }
+
