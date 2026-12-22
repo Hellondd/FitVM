@@ -1,0 +1,32 @@
+@page
+@model ImportModel
+@{ ViewData["Title"] = "Импорт из Excel"; }
+<section>
+<form method="post" enctype="multipart/form-data">
+<label>Книга варианта 7 · до 4 МБ<input type="file" name="book" accept=".xlsx" required></label>
+<button>Загрузить</button>
+</form>
+<div asp-validation-summary="All"></div>
+<p>Существующие записи сохраняются. После первого запуска IP меняются на странице «Доступ».</p>
+</section>
+<form method="get">
+<label>История загрузок<select name="id">
+@foreach(var h in Model.History){
+<option selected="@(h.id == Model.Selected)" value="@h.id">№ @h.id · @h.created.ToString("dd.MM.yyyy HH:mm") · @h.filename</option>
+}
+</select></label><button class="light">Показать отчёт</button></form>
+<div class="grid">
+@foreach (var pair in Model.Report.Added.OrderBy(p=>p.Key)){
+<section><small>@pair.Key</small><strong>+@pair.Value</strong></section>
+}
+</div>
+@foreach (var group in new[] { ("Ошибки", Model.Report.Errors), ("Пропущено", Model.Report.Skipped) }){
+<section><h2>@group.Item1 · @group.Item2.Count</h2>
+@if(group.Item2.Count > 0){
+<table><thead><tr><th>Лист</th><th>Строка</th><th>ID</th><th>Причина</th></tr></thead>
+<tbody>@foreach(var e in group.Item2){
+<tr><td>@e.Sheet</td><td>@e.Row</td><td>@e.Key</td><td>@e.Reason</td></tr>
+}</tbody></table>
+}
+</section>
+}
