@@ -23,10 +23,10 @@ public class AccessModel(NpgsqlDataSource db) : PageModel
     public async Task<IActionResult> OnPostBind(string ip, string member, int hours)
     {
         await using var c = await db.OpenConnectionAsync();
-        if (!ExcelReader.IPv4(ip) || ip.StartsWith("127.") || hours is < 1 or > 720 ||
+        if (!ExcelReader.IPv4(ip) || ip.StartsWith("127.") || ip == "172.29.73.1" || hours is < 1 or > 720 ||
             !await c.ExecuteScalarAsync<bool>("SELECT EXISTS(SELECT FROM members WHERE id=@member)", new { member }))
         {
-            ModelState.AddModelError("", "Проверьте IPv4, клиента и срок от 1 до 720 часов.");
+            ModelState.AddModelError("", "Проверьте IPv4 телефона, клиента и срок от 1 до 720 часов. Адрес шлюза Docker недоступен.");
             await OnGet();
             return Page();
         }
@@ -47,3 +47,4 @@ public class AccessModel(NpgsqlDataSource db) : PageModel
         return RedirectToPage();
     }
 }
+
