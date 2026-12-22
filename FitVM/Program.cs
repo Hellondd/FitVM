@@ -1,6 +1,7 @@
 using FitVM;
 using Npgsql;
 
+System.Globalization.CultureInfo.DefaultThreadCurrentCulture = new System.Globalization.CultureInfo("ru-RU");
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("Club")
     ?? throw new InvalidOperationException("Укажите ConnectionStrings__Club");
@@ -13,4 +14,5 @@ app.UseMiddleware<Gate>();
 app.UseStaticFiles();
 app.MapRazorPages();
 app.Run();
+
 

@@ -1,0 +1,32 @@
+@page
+@model CardsModel
+@{ ViewData["Title"] = "Абонементы"; }
+<section>
+<h2>@(Model.Id != null ? "Изменить " + Model.Id : Request.Query.ContainsKey("renew") ? "Продлить " + Request.Query["renew"] : "Выдать карту")</h2>
+<p>Продление создаёт новую карту и сохраняет старые визиты. Для безлимита оставь остаток пустым.</p>
+<form method="post" asp-page-handler="Save" asp-route-renew="@Request.Query["renew"]">
+<input type="hidden" asp-for="Id">
+<label>Участник
+@if(Model.Id != null){<input asp-for="Member" readonly>}
+else{<select asp-for="Member">@foreach(var m in Model.Members){<option value="@m.id">@m.name · @m.id</option>}</select>}
+</label>
+<label>Тип<select asp-for="Kind">@foreach(var k in Club.Kinds){<option value="@k">@k</option>}</select></label>
+<label>Начало<input type="date" asp-for="Starts" asp-format="{0:yyyy-MM-dd}" required></label>
+<label>Окончание<input type="date" asp-for="Ends" asp-format="{0:yyyy-MM-dd}" required></label>
+<label>Визиты<input asp-for="Balance" min="0"></label>
+<label>Цена, ₽<input asp-for="Price" type="number" step="0.01" min="0.01" required></label>
+<button>Сохранить</button><a href="/Cards">Сбросить</a></form>
+<div asp-validation-summary="All"></div></section>
+<section>
+<h2>Все карты · @Model.Cards.Count()</h2>
+<table><thead><tr><th>Клиент</th><th>Карта</th><th>Срок</th><th>Остаток</th><th>Цена</th><th>Управление</th></tr></thead>
+<tbody>
+@foreach(var a in Model.Cards){
+<tr><td>@a.name<br><small>@a.member</small></td><td>@a.kind<br><small>@a.id</small></td>
+<td>@a.since.ToString("dd.MM.yy") – @a.until.ToString("dd.MM.yy")</td><td>@(a.balance ?? "∞")</td>
+<td>@a.price.ToString("N2") ₽</td>
+<td><form method="post" asp-page-handler="Delete">
+<a asp-route-renew="@a.id">Продлить</a><a asp-route-edit="@a.id">Изменить</a>
+<button name="key" class="danger" value="@a.id">Удалить</button></form></td></tr>
+}
+</tbody></table></section>

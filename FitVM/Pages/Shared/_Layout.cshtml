@@ -1,0 +1,26 @@
+@{
+    var user = Visitor.Current(Context);
+    var nav = new[] {("Overview","Обзор"), ("Cards","Абонементы"), ("Access","Доступ"), ("Import","Импорт"), ("Audit","Журнал")};
+}
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@ViewData["Title"] · FitVM</title>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="/">Fit<i>VM</i></a>
+@if(user.Admin){
+<nav>@foreach(var (url,title) in nav){
+<a href="/@url" class="@(Context.Request.Path == "/"+url ? "active" : "")">@title</a>
+}</nav>
+}
+<span>@(user.Admin ? "Администратор" : user.Member)</span>
+</div></header>
+<main><small>Фитнес-клуб &nbsp; / &nbsp; @Club.Now.ToString("dd MMMM yyyy")</small>
+<h1>@ViewData["Title"]</h1>
+@if(TempData["Notice"] is string msg){<p class="notice">@msg</p>}
+@RenderBody()
+</main></body></html>
