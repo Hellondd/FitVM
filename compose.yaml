@@ -43,4 +43,3 @@ networks:
         - subnet: 172.29.73.0/24
 volumes:
   data:
-

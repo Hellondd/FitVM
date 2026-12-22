@@ -26,4 +26,3 @@ jobs:
       - run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
       - run: docker compose config -q
       - run: docker compose build app
-

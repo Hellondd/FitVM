@@ -45,4 +45,3 @@ public class ImportModel(NpgsqlDataSource db, ILogger<ImportModel> log) : PageMo
         return Page();
     }
 }
-

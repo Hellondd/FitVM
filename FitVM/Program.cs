@@ -14,5 +14,3 @@ app.UseMiddleware<Gate>();
 app.UseStaticFiles();
 app.MapRazorPages();
 app.Run();
-
-

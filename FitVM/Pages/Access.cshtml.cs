@@ -47,4 +47,3 @@ public class AccessModel(NpgsqlDataSource db) : PageModel
         return RedirectToPage();
     }
 }
-
