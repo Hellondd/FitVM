@@ -1,0 +1,19 @@
+@page
+@model OverviewModel
+@{ ViewData["Title"] = "Обзор клуба"; }
+<div class="grid">
+<section><small>За всё время</small><h2>Выручка по месяцам</h2>
+<strong>@Model.Sales.Sum(s=>s.Amount).ToString("N0") ₽</strong>
+<p>По дате начала абонемента</p>
+@foreach(var s in Model.Sales){
+<div class="row"><b>@DateTime.ParseExact(s.Period,"yyyy-MM",null).ToString("MMMM yyyy")</b><span>@s.Amount.ToString("N2") ₽</span></div>
+<meter min="0" max="@Model.Sales.Max(x=>x.Amount).ToString(System.Globalization.CultureInfo.InvariantCulture)" value="@s.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"></meter>
+}
+</section>
+<section><small>За всё время</small><h2>Загрузка по дням</h2>
+<strong>@Model.Traffic.Sum().ToString("N0")</strong><p>Фактические входы, без пропусков</p>
+@for(int i=0;i<7;i++){
+<div class="row"><b>@Model.Days[i]</b><meter max="@Math.Max(1, Model.Traffic.Max())" value="@Model.Traffic[i]"></meter><span>@Model.Traffic[i]</span></div>
+}
+</section></div>
+<details><summary>Как рассчитана сводка · SQL</summary><pre>@Club.Sql("summary")</pre></details>

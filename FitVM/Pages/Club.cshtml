@@ -1,0 +1,23 @@
+@page
+@model MemberModel
+@{ ViewData["Title"] = "Мой абонемент"; }
+<p>@Model.Name</p>
+<div class="grid">
+@foreach(var card in Model.Cards){
+    string? reason = CheckIn.Refusal(Club.Now, card.since, card.until, card.balance);
+    <section class="pass">
+    <small>@card.id · @(reason ?? "Активен")</small>
+    <h2>@card.kind</h2>
+    <strong>@(card.balance == null ? "∞" : card.balance)</strong> осталось визитов
+    <p>С @card.since.ToString("dd.MM.yyyy") по @card.until.ToString("dd.MM.yyyy")</p>
+    <form method="post" asp-page-handler="CheckIn">
+    <input type="hidden" name="card" value="@card.id">
+    <label>Зона<select name="zone">@foreach(var z in Club.Zones){<option>@z</option>}</select></label>
+    <button>Отметить вход</button></form></section>
+}
+</div>
+<section><h2>История посещений</h2>
+@foreach(var v in Model.Visits){
+<div class="row"><span>@v.entered.ToString("dd.MM.yy HH:mm") · @v.card</span><b>@v.zone</b><span>@(v.attended ? "Прошёл" : "Не пришёл")</span></div>
+}
+</section>
