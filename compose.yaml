@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fitvm
+      POSTGRES_USER: fitvm
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-fitvm_local_demo}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U fitvm -d fitvm"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+  app:
+    build: ./FitVM
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Club: Host=db;Database=fitvm;Username=fitvm;Password=${DB_PASSWORD:-fitvm_local_demo}
+      TrustedProxy: 172.29.73.10
+    networks: [backend,front]
+  nginx:
+    image: nginx:alpine
+    depends_on: [app]
+    ports:
+      - "127.0.0.1:8081:81"
+      - "${PHONE_BIND:-0.0.0.0}:8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/proxy.inc:/etc/nginx/proxy.inc:ro
+    networks:
+      front:
+        ipv4_address: 172.29.73.10
+networks:
+  backend:
+    internal: true
+  front:
+    ipam:
+      config:
+        - subnet: 172.29.73.0/24
+volumes:
+  data:
