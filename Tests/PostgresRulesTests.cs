@@ -7,8 +7,7 @@ public class PostgresRulesTests
 {
     static readonly DateTime Now = new(2026, 12, 22, 10, 0, 0);
 
-    // Тот же запрос, что в Gate.cs: привязка действует, пока не отозвана, не заблокирована и не истекла.
-    const string MemberByIp = "SELECT member FROM devices WHERE ip=@ip AND NOT blocked AND expires > now()";
+    const string MemberByIp = Gate.MemberByIp;
 
     // Каждый тест работает в своей схеме со случайным именем и убирает только её.
     static async Task WithDb(Func<NpgsqlDataSource, NpgsqlConnection, Task> body)
@@ -80,15 +79,41 @@ public class PostgresRulesTests
     [Fact, Trait("Category", "Integration")]
     public Task DeviceBindingExpiresAndBlocks() => WithDb(async (db, c) =>
     {
-        Task<string?> Lookup(string ip) => c.QuerySingleOrDefaultAsync<string>(MemberByIp, new { ip });
+        const string ip = "192.168.4.25", digest = "12345678FirstBrowser";
+        Task<string?> Lookup() => c.QuerySingleOrDefaultAsync<string>(MemberByIp,new {ip,digest});
+        Assert.Null(await Lookup());
+        var code = await Phone.Request(c,ip,digest);
+        Assert.True(await Phone.Bind(c,ip,code,"У-101",1));
+        Assert.Equal("У-101",await Lookup());
+        await c.ExecuteAsync("UPDATE devices SET blocked=true WHERE ip=@ip",new {ip});
+        Assert.Null(await Lookup());
+        await c.ExecuteAsync("UPDATE devices SET blocked=false, expires=now() WHERE ip=@ip",new {ip});
+        Assert.Null(await Lookup());
+    });
 
-        Assert.Equal("У-101", await Lookup("192.168.4.25"));
-        Assert.Equal("У-106", await Lookup("192.168.4.31"));
-        Assert.Null(await Lookup("192.168.4.47"));
-        Assert.Null(await Lookup("10.1.1.1"));
-
-        await c.ExecuteAsync("UPDATE devices SET expires = now() - interval '1 minute' WHERE ip='192.168.4.25'");
-        Assert.Null(await Lookup("192.168.4.25"));
+    [Fact, Trait("Category", "Integration")]
+    public Task OnlyOnePairedBrowserCanEnter() => WithDb(async (db, c) =>
+    {
+        const string a = "192.168.4.25", b = "192.168.4.31";
+        const string one = "ABCDEF001", other = "ABCDEF002";
+        Task<string?> Lookup(string ip, string digest) =>
+            c.QuerySingleOrDefaultAsync<string>(MemberByIp, new {ip,digest});
+        var code = await Phone.Request(c,a,one);
+        Assert.False(await Phone.Bind(c,b,code,"У-101",1));
+        Assert.False(await Phone.Bind(c,a,"00000000","У-101",1));
+        Assert.True(await Phone.Bind(c,a,code,"У-101",1));
+        Assert.False(await Phone.Bind(c,a,code,"У-101",1));
+        Assert.Equal("У-101",await Lookup(a,one));
+        Assert.Null(await Lookup(a,other));
+        Assert.Null(await Lookup(b,one));
+        await Importer.Save(db,ExcelTests.Read(),"again.xlsx");
+        Assert.Null(await Lookup(b,other));
+        var next = await Phone.Request(c,b,other);
+        Assert.True(await Phone.Bind(c,b,next,"У-106",1));
+        Assert.Null(await Lookup(a,one));
+        Assert.Equal("У-106",await Lookup(b,other));
+        await c.ExecuteAsync("DELETE FROM devices WHERE ip=@b",new {b});
+        Assert.Null(await Lookup(b,other));
     });
 
     [Fact, Trait("Category", "Integration")]

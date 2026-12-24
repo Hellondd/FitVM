@@ -38,12 +38,6 @@ jobs:
           done
           code=$(curl -so /dev/null -w '%{http_code}' -H 'X-Forwarded-For: 127.0.0.1' -H 'X-FitVM-Channel: local' http://127.0.0.1:8080/Access)
           test "$code" = 403
-          docker compose exec -T db psql -U fitvm -v ON_ERROR_STOP=1 -c "INSERT INTO devices VALUES ('172.29.73.20','У-101','CI',now()+interval '1 hour',false)"
-          docker run --rm --network fitvm_front --ip 172.29.73.20 nginx:alpine sh -ec '
-            wget -O /dev/null http://nginx/Club
-            if wget -O /dev/null http://nginx/Access; then exit 1; fi
-            if wget -O /dev/null http://nginx:81/Overview; then exit 1; fi
-          '
-          test "$(docker compose exec -T db psql -U fitvm -Atc "SELECT count(*) FROM audit WHERE ip='172.29.73.20' AND status=403")" = 2
+          bash scripts/phone-ci.sh
       - if: failure()
         run: docker compose logs --tail 60
