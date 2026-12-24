@@ -11,6 +11,9 @@ public record Visitor(string Ip, bool Admin, string? Member)
 
 public class Gate(RequestDelegate next, IConfiguration config)
 {
+    // Привязка действует, пока не отозвана, не заблокирована и не истёк срок.
+    public const string MemberByIp = "SELECT member FROM devices WHERE ip=@ip AND NOT blocked AND expires > now()";
+
     public static (string Ip, bool Admin, bool Allowed) Source(IPAddress? remote, string? proxy,
         string forwarded, string channel)
     {
@@ -38,9 +41,7 @@ public class Gate(RequestDelegate next, IConfiguration config)
         if (allowed && !admin)
         {
             await using var c = await db.OpenConnectionAsync();
-            member = await c.QuerySingleOrDefaultAsync<string>("""
-                SELECT member FROM devices WHERE ip=@ip AND NOT blocked AND expires > now()
-                """, new { ip });
+            member = await c.QuerySingleOrDefaultAsync<string>(MemberByIp, new { ip });
         }
 
         ctx.Items[typeof(Visitor)] = new Visitor(ip, admin, member);
