@@ -1,21 +1,26 @@
 @page
 @model AccessModel
-@{ ViewData["Title"] = "Доступ по IP"; }
-<section><h2>Привязать телефон</h2>
-<p>Сверь адрес с экрана отказа с IPv4 телефона в настройках Wi-Fi. Для знакомого IP новая привязка заменит старую.</p>
+@{ ViewData["Title"] = "Доступ с одного телефона"; }
+<section><h2>Подтвердить телефон</h2>
+<p>Откройте /Club на телефоне. Сверьте IP и код на его экране. При подтверждении прежний телефон потеряет доступ.</p>
+@if (Model.Requests.Any()) {
+<p>Заявки за 10 минут</p>
+@foreach(var r in Model.Requests){<p><b>@r.ip</b> · @r.code</p>}
+}
 <form method="post" asp-page-handler="Bind">
-<label>IPv4<input name="ip" placeholder="192.168.4.25" required></label>
+<label>IPv4 телефона<input name="ip" placeholder="192.168.4.25" required></label>
+<label>Код с экрана<input name="code" minlength="8" maxlength="8" required></label>
 <label>Участник<select name="member" required>
 @foreach(var m in Model.Members){<option value="@m.id">@m.id · @m.name</option>}
 </select></label>
 <label>Срок, ч<input type="number" min="1" max="720" name="hours" value="24" required></label>
 <button>Привязать</button></form><div asp-validation-summary="All"></div></section>
-<section><h2>Сессии</h2><p>Администратор входит с ВМ через локальный порт без ограничения срока.</p>
-<table><thead><tr><th>IP</th><th>Устройство</th><th>Участник</th><th>Доступ до</th><th>Последний запрос</th><th></th></tr></thead>
+<section><h2>Сессии</h2><p>Внешний доступ имеют только подтверждённый браузер и его IP. Администратор работает локально.</p>
+<table><thead><tr><th>IP</th><th>Устройство</th><th>Участник</th><th>Доступ до (МСК)</th><th>Последний запрос</th><th></th></tr></thead>
 <tbody>
 @foreach(var d in Model.Devices){
 <tr><td>@d.ip</td><td>@d.label</td><td>@d.name</td>
-<td>@(d.blocked ? "Запрещён" : d.active ? d.deadline.ToString("dd.MM.yyyy HH:mm") : "Истёк")</td>
+<td>@(d.blocked ? "Запрещён" : d.active ? d.deadline.ToString("dd.MM.yyyy HH:mm") : "Нет доступа")</td>
 <td>@(d.seen?.ToString("dd.MM HH:mm") ?? "—")</td>
 <td><form method="post" asp-page-handler="Revoke"><button class="danger" name="ip" value="@d.ip">Отозвать</button></form></td></tr>
 }

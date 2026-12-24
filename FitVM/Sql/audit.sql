@@ -5,3 +5,4 @@ CREATE TABLE IF NOT EXISTS audit (
     status int NOT NULL, result text NOT NULL
 );
 CREATE INDEX IF NOT EXISTS audit_by_ip ON audit(ip,id DESC);
+ALTER TABLE audit ADD COLUMN IF NOT EXISTS client text NOT NULL DEFAULT '—';

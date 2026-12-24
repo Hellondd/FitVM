@@ -24,3 +24,15 @@ CREATE TABLE IF NOT EXISTS imports (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     created timestamptz DEFAULT now(), filename text NOT NULL, report jsonb NOT NULL
 );
+
+-- Строки из Excel сами по себе не дают доступ. CHECK и PRIMARY KEY
+-- оставляют место ровно для одной подтверждённой сессии.
+CREATE TABLE IF NOT EXISTS phone_access (
+    singleton boolean PRIMARY KEY CHECK(singleton),
+    ip text NOT NULL REFERENCES devices(ip) ON DELETE CASCADE,
+    digest text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS phone_requests (
+    ip text NOT NULL, digest text NOT NULL, code text NOT NULL,
+    valid_until timestamptz NOT NULL, PRIMARY KEY(ip,digest)
+);

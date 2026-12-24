@@ -8,8 +8,8 @@
 <label>Действие<input name="action" value="@Request.Query["action"]" placeholder="CheckIn"></label>
 <button>Найти</button><a href="/Audit">Сбросить</a></form>
 <p>Последние 200 совпадений · время московское</p>
-<table><thead><tr><th>Время</th><th>IP</th><th>Кто</th><th>Действие</th><th>Код</th><th>Результат</th></tr></thead>
+<table><thead><tr><th>Время</th><th>IP</th><th>Браузер</th><th>Кто</th><th>Действие</th><th>Код</th><th>Результат</th></tr></thead>
 <tbody>@foreach(var r in Model.Rows){
-<tr><td>@r.localtime.ToString("dd.MM.yy HH:mm:ss")</td><td>@r.ip</td><td>@r.actor</td><td>@r.action</td><td>@r.status</td><td>@r.result</td></tr>
+<tr><td>@r.localtime.ToString("dd.MM.yy HH:mm:ss")</td><td>@r.ip</td><td>@r.client</td><td>@r.actor</td><td>@r.action</td><td>@r.status</td><td>@r.result</td></tr>
 }</tbody></table>
 </section>
